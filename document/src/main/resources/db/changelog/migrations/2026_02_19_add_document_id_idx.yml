@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-add-document-id-idx
+      author: Aigul Ruslanova
+      changes:
+        - createIndex:
+            indexName: idx_document_history_document_id
+            tableName: document_history
+            columns:
+              - column:
+                  name: document_id

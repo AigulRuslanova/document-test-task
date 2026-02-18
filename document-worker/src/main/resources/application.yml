@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: document-worker
+  datasource:
+    url: jdbc:postgresql://localhost:15432/document
+    username: postgres
+    password: postgres
+
+
+app:
+  document:
+    count-to-create: 1000
+    author: John Doe
+    name-prefix: Document-test-
+    count-to-submit: 100
+    count-to-approve: 100
+    client:
+      url: http://localhost:8080/api/v1
+    cron:
+      submit: "0 0/1 * * * ?"
+      approve: "30 0/1 * * * ?"
+
+logging:
+  level:
+    com.example.documentworker: debug
+
+server:
+  port: 8081

@@ -1,0 +1,185 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-document-table
+      author: Aigul Ruslanova
+      changes:
+        - createSequence:
+            sequenceName: document_id_seq
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 1000
+
+        - createSequence:
+            sequenceName: document_number_seq
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 1000
+
+        - createTable:
+            tableName: document
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: "nextval('document_id_seq')"
+              - column:
+                  name: version
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: status
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                  defaultValue: "DRAFT"
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+                  defaultValue: now()
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+                  defaultValue: now()
+              - column:
+                  name: author
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            indexName: idx_document_number
+            tableName: document
+            columns:
+              - column:
+                  name: number
+        - createIndex:
+            indexName: idx_document_status
+            tableName: document
+            columns:
+              - column:
+                  name: status
+
+  - changeSet:
+      id: 2-create-document-history-table
+      author: Aigul Ruslanova
+      changes:
+        - createSequence:
+            sequenceName: document_history_id_seq
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 200
+        - createTable:
+            tableName: document_history
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: "nextval('document_history_id_seq')"
+              - column:
+                  name: document_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action_time
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+                  defaultValue: now()
+              - column:
+                  name: initiator
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: comment
+                  type: text
+        - addForeignKeyConstraint:
+            constraintName: fk_document_history_document
+            baseTableName: document_history
+            baseColumnNames: document_id
+            referencedTableName: document
+            referencedColumnNames: id
+
+
+  - changeSet:
+      id: 3-create-approval_registry_table
+      author: Aigul Ruslanova
+      changes:
+        - createSequence:
+            sequenceName: approval_registry_seq
+            startValue: 1
+            incrementBy: 1
+            cacheSize: 100
+
+        - createTable:
+            tableName: approval_registry
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+                  defaultValue: "nextval('approval_registry_seq')"
+              - column:
+                  name: document_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: approved_by
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: approved_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+                  defaultValue: now()
+              - column:
+                  name: document_name
+                  type: varchar(255)
+              - column:
+                  name: document_number
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+        - addForeignKeyConstraint:
+            constraintName: fk_approval_registry_document
+            baseTableName: approval_registry
+            baseColumnNames: document_id
+            referencedTableName: document
+            referencedColumnNames: id
+

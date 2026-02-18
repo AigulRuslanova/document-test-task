@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: document
+  datasource:
+    url: jdbc:postgresql://localhost:15432/document
+    username: postgres
+    password: postgres
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+
+logging:
+  level:
+    com.example.document: debug
+
+app:
+  document:
+    async:
+      core-pool-size: 4
+      max-pool-size: 10
+      queue-capacity: 100
+      thread-name-prefix: "document-async-"
+    batch:
+      chunk-size: 1
+    document-number-prefix: "DOC-"
+server:
+  port: 8084
