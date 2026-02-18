@@ -11,12 +11,15 @@ import com.example.document.dto.DocumentNumbersDto;
 import com.example.document.dto.DocumentSearchDto;
 import com.example.document.dto.status.DocumentChangeStatusResult;
 import com.example.document.dto.status.DocumentStatusCommand;
+import com.example.document.exception.ConflictException;
 import com.example.document.mapper.DocumentMapper;
 import com.example.document.repository.DocumentNumberRepository;
 import com.example.document.repository.DocumentRepository;
 import com.example.document.repository.DocumentSpecification;
 import com.example.document.service.DocumentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +33,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DocumentServiceImpl implements DocumentService {
@@ -111,8 +115,9 @@ public class DocumentServiceImpl implements DocumentService {
             documentRepository.flush();
 
             return DocumentChangeStatusResult.SUCCESS;
-        } catch (ObjectOptimisticLockingFailureException e) {
-            return  DocumentChangeStatusResult.CONFLICT;
+        } catch (ObjectOptimisticLockingFailureException | DataIntegrityViolationException e) {
+            log.debug("Conflict while changing status for document '{}'", documentNumber, e);
+            throw new ConflictException("Conflict while changing status for document", e);
         }
     }
 

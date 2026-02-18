@@ -6,6 +6,7 @@ import com.example.document.dto.status.DocumentChangeStatusResult;
 import com.example.document.dto.status.DocumentChangeStatusResultDto;
 import com.example.document.dto.status.DocumentStatusCommand;
 import com.example.document.dto.status.SubmitDocumentsCommand;
+import com.example.document.exception.ConflictException;
 import com.example.document.service.DocumentService;
 import com.example.document.service.DocumentStatusService;
 import com.google.common.collect.Lists;
@@ -67,6 +68,8 @@ public class DocumentStatusServiceImpl implements DocumentStatusService {
             DocumentChangeStatusResult result;
             try {
                 result = documentService.changeDocumentStatus(documentNumber, command);
+            } catch (ConflictException e) {
+                result = DocumentChangeStatusResult.CONFLICT;
             } catch (Exception e) {
                 log.error("Exception while changing status for document with number '{}'", documentNumber, e);
                 result = DocumentChangeStatusResult.ERROR;
